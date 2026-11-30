@@ -21,10 +21,15 @@ function writeCookie(name: string, value: string): void {
 
 type View = 'splash' | 'game';
 
+// `?bare&view=game` hides the harness bar so screenshots show only the post.
+const params = new URLSearchParams(window.location.search);
+const bare = params.has('bare');
+const initialView: View = params.get('view') === 'game' ? 'game' : 'splash';
+
 const PreviewShell = () => {
   const [date, setDate] = useState(readCookie('cairn_date') ?? utcDateKey());
   const [user, setUser] = useState(readCookie('cairn_user') ?? 'preview-user');
-  const [view, setView] = useState<View>('splash');
+  const [view, setView] = useState<View>(initialView);
   const [toast, setToast] = useState<string | null>(null);
   const [rev, setRev] = useState(0);
 
@@ -59,6 +64,7 @@ const PreviewShell = () => {
   return (
     <div className="h-full flex flex-col" style={{ background: 'var(--paper)' }}>
       <header
+        hidden={bare}
         className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
         style={{ background: 'var(--paper-deep)', borderBottom: '1px solid var(--line)' }}
       >

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   applyPlacement,
   emptyBoard,
@@ -6,7 +6,10 @@ import {
   tryPlace,
 } from '../../shared/board';
 import type { Cell, Placement, Rotation, StoneDef, WorkshopSubmission } from '../../shared/types';
+import { haptic } from '../art/haptics';
+import { useStoneDrag } from '../hooks/useStoneDrag';
 import { Board } from './Board';
+import { StonePiece } from './StonePiece';
 import { Tray } from './Tray';
 
 type WorkshopProps = {
@@ -71,11 +74,44 @@ export const Workshop = ({ stones, onSubmit, onCancel, status }: WorkshopProps) 
     };
   })();
 
+  const placeAt = (origin: Cell, stone: StoneDef | null = selected) => {
+    if (!stone) return;
+    const result = tryPlace(openPuzzle, state, stone.id, rotation, origin);
+    setHover(null);
+    if (!result.ok) {
+      haptic(result.reason === 'topple' ? 'topple' : 'tap');
+      setMessage(
+        result.reason === 'topple'
+          ? 'That stone would fall. Give it more support.'
+          : 'That placement does not fit.'
+      );
+      return;
+    }
+    haptic('settle');
+    setMessage(null);
+    setPlacements((prev) => [...prev, result.placement]);
+    const next = remaining.filter((s) => s.id !== stone.id);
+    setSelectedId(next[0]?.id ?? null);
+  };
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { drag, startDrag, consumeClick } = useStoneDrag({
+    gridRef,
+    cols: WIDTH,
+    rows: HEIGHT,
+    rotation,
+    enabled: true,
+    onSelect: setSelectedId,
+    onHover: setHover,
+    onLift: () => haptic('lift'),
+    onRelease: (origin, stone) => placeAt(origin, stone),
+  });
+
   return (
-    <section className="flex flex-col items-center gap-4 w-full">
-      <div className="text-center">
-        <h2 className="wordmark text-2xl">Leave a cairn</h2>
-        <p className="text-sm max-w-md" style={{ color: 'var(--ink-soft)' }}>
+    <section className="workshop">
+      <div className="workshop-head">
+        <h2 className="workshop-title">Leave a cairn</h2>
+        <p>
           Stack at least three stones so they stand on their own. If the queue takes it, tomorrow’s
           puzzle will be yours, credited to you.
         </p>
@@ -86,39 +122,25 @@ export const Workshop = ({ stones, onSubmit, onCancel, status }: WorkshopProps) 
         ghost={ghost}
         shakingId={null}
         onHover={setHover}
-        onDrop={(origin) => {
-          if (!selected) return;
-          const result = tryPlace(openPuzzle, state, selected.id, rotation, origin);
-          if (!result.ok) {
-            setMessage(
-              result.reason === 'topple'
-                ? 'That stone would fall. Give it more support.'
-                : 'That placement does not fit.'
-            );
-            return;
-          }
-          setMessage(null);
-          setPlacements((prev) => [...prev, result.placement]);
-          const next = remaining.filter((stone) => stone.id !== selected.id);
-          setSelectedId(next[0]?.id ?? null);
-        }}
+        onDrop={(origin) => placeAt(origin)}
+        gridRef={gridRef}
       />
-      <div className="flex flex-wrap gap-2 justify-center">
+      <div className="toolbar">
         <button
           type="button"
-          className="ghost-btn"
+          className="tool"
           onClick={() => setRotation(((rotation + 1) % 4) as Rotation)}
         >
           Rotate
         </button>
         <button
           type="button"
-          className="ghost-btn"
+          className="tool"
           onClick={() => setPlacements((prev) => undoLast(openPuzzle, { placements: prev, occupied: new Set() }).placements)}
         >
           Undo
         </button>
-        <button type="button" className="ghost-btn" onClick={() => setPlacements([])}>
+        <button type="button" className="tool" onClick={() => setPlacements([])}>
           Clear
         </button>
       </div>
@@ -127,11 +149,28 @@ export const Workshop = ({ stones, onSubmit, onCancel, status }: WorkshopProps) 
         selectedId={selected?.id ?? null}
         rotation={rotation}
         onSelect={(id) => setSelectedId(id)}
+        onRotate={() => setRotation(((rotation + 1) % 4) as Rotation)}
+        onPointerDownStone={startDrag}
+        liftedId={drag?.stone.id ?? null}
+        consumeClick={consumeClick}
       />
-      <div className="flex flex-wrap gap-2">
+      {drag ? (
+        <div
+          className={`drag-float ${drag.over ? 'is-over' : ''}`}
+          style={{
+            transform: `translate(${drag.left - drag.pitch * 0.15}px, ${drag.top - drag.pitch * 0.15}px)`,
+          }}
+          aria-hidden="true"
+        >
+          <div className="drag-tilt" style={{ rotate: `${drag.tilt}deg` }}>
+            <StonePiece stone={drag.stone} rotation={rotation} cell={drag.pitch} />
+          </div>
+        </div>
+      ) : null}
+      <div className="result-actions">
         <button
           type="button"
-          className="primary-btn"
+          className="slab"
           onClick={() =>
             onSubmit({
               width: WIDTH,
@@ -143,12 +182,12 @@ export const Workshop = ({ stones, onSubmit, onCancel, status }: WorkshopProps) 
         >
           Leave this cairn
         </button>
-        <button type="button" className="ghost-btn" onClick={onCancel}>
+        <button type="button" className="slab slab-quiet" onClick={onCancel}>
           Back
         </button>
       </div>
       {message || status ? (
-        <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
+        <p className="field-note" role="status">
           {status ?? message}
         </p>
       ) : null}

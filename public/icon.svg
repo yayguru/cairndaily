@@ -1,6 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="24" fill="#E7D8C4"/>
-  <rect x="28" y="84" width="72" height="22" rx="7" fill="#8D4F36"/>
-  <rect x="40" y="58" width="48" height="22" rx="7" fill="#5F5C58"/>
-  <rect x="50" y="34" width="28" height="20" rx="6" fill="#6B7A52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Cairn app icon: three game stones balanced on a ridge at first light, a Reddit-orangered trail blaze on the base. -->
+  <defs>
+    <filter id="grit" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0.5 -0.18" result="g"/>
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#e9e3d5"/>
+  <circle cx="262" cy="250" r="88" fill="#f2dba8"/>
+  <path d="M0 690 L120 600 L210 640 L330 520 L430 600 L520 560 L640 640 L760 560 L880 620 L1024 548 V1024 H0Z" fill="#d5cdba"/>
+  <path d="M0 790 C 180 730, 330 760, 512 744 C 700 728, 860 770, 1024 736 V1024 H0Z" fill="#9aa083"/>
+  <rect x="0" y="874" width="1024" height="150" fill="#4a473c"/>
+  <path d="M0 874 L120 862 L260 872 L400 858 L560 870 L700 860 L860 872 L1024 862 V884 H0Z" fill="#6d6957"/>
+  <!-- the empty outline cell still to fill: the game's chalk outline -->
+  <rect x="622" y="334" width="160" height="160" rx="30" fill="#fffcf4" fill-opacity="0.45" stroke="#221f1a" stroke-opacity="0.7" stroke-width="16" stroke-dasharray="44 26" stroke-linecap="round"/>
+  <g filter="url(#grit)">
+    <!-- base: 3-cell iron slab -->
+    <rect x="232" y="694" width="560" height="176" rx="54" fill="#97573b"/>
+    <path d="M232 826 H792 V816 A54 54 0 0 1 738 870 H286 A54 54 0 0 1 232 816Z" fill="#6c3925" fill-opacity="0.55"/>
+    <!-- middle: 2-cell slate -->
+    <rect x="326" y="510" width="372" height="176" rx="52" fill="#6f6c67"/>
+    <path d="M326 646 H698 V634 A52 52 0 0 1 646 686 H378 A52 52 0 0 1 326 634Z" fill="#3e3c39" fill-opacity="0.5"/>
+    <!-- top: 1-cell moss -->
+    <rect x="430" y="326" width="176" height="176" rx="50" fill="#6c7a52"/>
+    <path d="M430 464 H606 V452 A50 50 0 0 1 556 502 H480 A50 50 0 0 1 430 452Z" fill="#3f4a30" fill-opacity="0.5"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="14" stroke-linecap="round">
+    <path d="M286 722 H560"/><path d="M378 538 H560"/><path d="M482 354 H560"/>
+  </g>
+  <path d="M440 816 L512 744 L584 816" fill="none" stroke="#ff4500" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

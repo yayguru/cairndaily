@@ -8,8 +8,8 @@
         "entry": "splash.html",
         "height": "tall",
         "styles": {
-          "backgroundColor": "#E7D8C4FF",
-          "backgroundColorDark": "#1C1814FF",
+          "backgroundColor": "#E9E3D5FF",
+          "backgroundColorDark": "#14181AFF",
           "height": "tall"
         }
       },
@@ -17,8 +17,8 @@
         "entry": "game.html",
         "height": "tall",
         "styles": {
-          "backgroundColor": "#E7D8C4FF",
-          "backgroundColorDark": "#1C1814FF",
+          "backgroundColor": "#E9E3D5FF",
+          "backgroundColorDark": "#14181AFF",
           "height": "tall"
         }
       }
@@ -57,6 +57,9 @@
       "scope": "user",
       "asUser": ["SUBMIT_COMMENT"]
     }
+  },
+  "marketingAssets": {
+    "icon": "assets/icon.png"
   },
   "scripts": {
     "dev": "vite build --watch",

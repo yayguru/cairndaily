@@ -1,48 +1,136 @@
+import { useId, useState } from 'react';
 import { formatTime } from '../../shared/score';
 import type { LeaderboardEntry } from '../../shared/types';
 
 type LeaderboardProps = {
   entries: LeaderboardEntry[];
   streaks?: { username: string; count: number }[];
+  you?: string;
+  status?: 'idle' | 'loading' | 'ready' | 'error';
 };
 
-export const Leaderboard = ({ entries, streaks = [] }: LeaderboardProps) => {
+type Tab = 'today' | 'trails';
+
+/** The summit register: today's fastest clean stacks, and the longest daily trails. */
+export const Leaderboard = ({
+  entries,
+  streaks = [],
+  you,
+  status = 'ready',
+}: LeaderboardProps) => {
+  const [tab, setTab] = useState<Tab>('today');
+  const id = useId();
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'today', label: 'Today’s register' },
+    { key: 'trails', label: 'Longest trails' },
+  ];
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 w-full text-sm">
-      <section>
-        <h2 className="wordmark text-lg mb-2">Today</h2>
-        {entries.length === 0 ? (
-          <p style={{ color: 'var(--ink-soft)' }}>No stacks recorded yet.</p>
+    <section className="logbook" aria-label="Logbook">
+      <div className="logbook-tabs" role="tablist" aria-label="Logbook pages">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            id={`${id}-${t.key}-tab`}
+            aria-selected={tab === t.key}
+            aria-controls={`${id}-${t.key}`}
+            className="logbook-tab"
+            onClick={() => setTab(t.key)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${id}-${tab}`}
+        aria-labelledby={`${id}-${tab}-tab`}
+        className="logbook-page"
+      >
+        {tab === 'today' ? (
+          entries.length === 0 ? (
+            <p className="logbook-empty">
+              {status === 'loading'
+                ? 'Opening the book…'
+                : status === 'error'
+                  ? 'The register is out of reach right now.'
+                  : 'No names in the book yet. The first one is yours.'}
+            </p>
+          ) : (
+            <ol className="register">
+              {entries.map((entry, index) => (
+                <li
+                  key={`${entry.username}-${index}`}
+                  className={`register-row ${entry.username === you ? 'is-you' : ''}`}
+                >
+                  <span className="register-rank">{index + 1}</span>
+                  <span className="register-name">u/{entry.username}</span>
+                  <span
+                    className="register-topples"
+                    aria-label={`${entry.topples} topples`}
+                  >
+                    {entry.topples === 0 ? 'clean' : `${entry.topples}×`}
+                  </span>
+                  <span className="register-time tabular">
+                    {formatTime(entry.timeMs)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )
+        ) : streaks.length === 0 ? (
+          <p className="logbook-empty">
+            {status === 'loading'
+              ? 'Opening the book…'
+              : 'No trails yet. Come back tomorrow and start one.'}
+          </p>
         ) : (
-          <ol className="space-y-1">
-            {entries.map((entry, index) => (
-              <li key={`${entry.username}-${index}`} className="flex justify-between gap-3">
-                <span>
-                  {index + 1}. u/{entry.username}
+          <ol className="register">
+            {streaks.map((entry, index) => (
+              <li
+                key={`${entry.username}-${index}`}
+                className={`register-row ${entry.username === you ? 'is-you' : ''}`}
+              >
+                <span className="register-rank">{index + 1}</span>
+                <span className="register-name">u/{entry.username}</span>
+                <span className="register-trail" aria-hidden="true">
+                  {Array.from({ length: Math.min(entry.count, 7) }, (_, i) => (
+                    <i key={i} />
+                  ))}
                 </span>
-                <span className="tabular-nums">
-                  {formatTime(entry.timeMs)} · {entry.topples}
+                <span className="register-time tabular">
+                  {entry.count} {entry.count === 1 ? 'day' : 'days'}
                 </span>
               </li>
             ))}
           </ol>
         )}
-      </section>
-      {streaks.length > 0 ? (
-        <section>
-          <h2 className="wordmark text-lg mb-2">Streaks</h2>
-          <ol className="space-y-1">
-            {streaks.map((entry, index) => (
-              <li key={`${entry.username}-${index}`} className="flex justify-between gap-3">
-                <span>
-                  {index + 1}. u/{entry.username}
-                </span>
-                <span className="tabular-nums">{entry.count}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
-    </div>
+      </div>
+    </section>
+  );
+};
+
+/** The player's own run of days, ending today (or yesterday if today is still open). */
+export const TrailMarkers = ({
+  streak,
+  doneToday,
+}: {
+  streak: number;
+  doneToday: boolean;
+}) => {
+  const days = 7;
+  const filledEnd = doneToday ? days : days - 1;
+  const filledStart = Math.max(0, filledEnd - streak);
+  return (
+    <span className="trail" aria-label={`${streak}-day trail`}>
+      {Array.from({ length: days }, (_, i) => (
+        <i
+          key={i}
+          className={`${i >= filledStart && i < filledEnd ? 'on' : ''} ${i === days - 1 ? 'today' : ''}`}
+        />
+      ))}
+    </span>
   );
 };

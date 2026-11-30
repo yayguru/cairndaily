@@ -12,7 +12,7 @@ Deadline **9 Dec 2026, 03:00 Madrid / Warsaw (UTC+1)** = 8 Dec 2026, 18:00 PST.
 **Elevator pitch (≤200 chars):**
 A daily trail cairn for Reddit: stack today’s stones so they stand, comment your result, keep a streak, and leave a cairn for someone else to climb tomorrow.
 
-**Thumbnail:** `public/icon.svg` (export a 1200×800 PNG of the local preview or the Reddit post for the gallery)
+**Thumbnail (1200×800 gallery image):** `assets/gallery-thumbnail.png`. Its HTML source is `assets/gallery-thumbnail.html`, generated from the game's own components by `assets/gallery-thumbnail.render.tsx` (`npx tsx --tsconfig tools/tsconfig.client.json assets/gallery-thumbnail.render.tsx`, then screenshot the HTML at 1200×800). App icon: `assets/icon.png` (1024×1024).
 
 **Built with (tags):**
 devvit, devvit-web, react, typescript, redis, hono, vite, tailwindcss, reddit
